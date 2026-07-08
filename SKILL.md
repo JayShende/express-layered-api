@@ -358,19 +358,12 @@ For complete copy-paste templates of every scaffold file, read [reference.md](re
 
 ## Publishing to skills.sh
 
-To share this skill via [skills.sh](https://skills.sh):
+Published at [skills.sh/JayShende/express-layered-api](https://skills.sh/JayShende/express-layered-api).
 
-1. Push this folder to a public GitHub repo (root contains `SKILL.md`).
-2. Others install with:
-   ```bash
-   npx skills add YOUR_GITHUB_USER/express-layered-api -g -a cursor
-   ```
-3. To update: bump the repo; users run `npx skills update`.
+Install:
 
-Repo layout for skills.sh:
-
+```bash
+npx skills add JayShende/express-layered-api -g -a cursor -y
 ```
-express-layered-api/
-├── SKILL.md
-└── reference.md
-```
+
+To update: push changes to the repo; users run `npx skills update express-layered-api`.
