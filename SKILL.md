@@ -4,19 +4,89 @@ description: >-
   Scaffolds and extends Express 5 + TypeScript layered APIs (routes → controllers
   → services → Prisma) with Zod validation and auth stubs. Use when the user asks
   to set up a backend, scaffold an Express API, add a new API/endpoint, create a
-  CRUD route, or implement the layered route/controller/service pattern.
+  CRUD route, adopt layered pattern into existing Node app, or implement the
+  layered route/controller/service pattern.
 ---
 
 # Express Layered API
 
-Two modes — pick based on what the user asks:
+Three modes — pick based on what the user asks:
 
 | User says | Mode |
 |---|---|
 | "Set up backend", "scaffold API", "new project" | **Mode 1 — Scaffold** |
 | "Add an API that…", "create endpoint for…", "add CRUD for…" | **Mode 2 — Add API** |
+| "I have an app ready", "adopt this pattern", "create API files in my project" | **Mode 0 — Existing project** |
 
 This is a **minimal API-only starter** — no Better Auth, no geo gate, no cron jobs, no email.
+
+For ready-to-copy prompts, see [examples.md](examples.md).
+
+---
+
+## Mode 0 — Existing Node.js app (adopt the pattern)
+
+Use when the user already has a Node/Express app and wants API files created **inside it** — not a new project.
+
+### Step 0 — Scan the project first
+
+Before creating anything, read:
+
+```
+src/index.ts (or app.ts)     → how routes are mounted, API prefix
+src/routes/index.ts          → route registry pattern (if exists)
+src/routes/*.route.ts        → match existing style
+src/controllers/             → match naming + export style
+src/services/
+src/validators/
+src/middlewares/
+prisma/schema.prisma         → if Prisma exists
+package.json                 → confirm express, zod, http-status, prisma
+```
+
+**Adapt to what exists** — if the app uses `/v1` instead of `/api/v1`, or `responses.ts` instead of `reponses.ts`, follow the **project's** conventions, not the scaffold defaults.
+
+### Step 1 — Create missing infrastructure (only if absent)
+
+Create these **only when missing** — never overwrite working files:
+
+| File | Purpose |
+|---|---|
+| `src/utils/api-error.ts` | Operational errors |
+| `src/utils/reponses.ts` | `{ message, data }` helper |
+| `src/middlewares/validate.ts` | Zod validation wrapper |
+| `src/middlewares/auth-middleware.ts` | Auth stubs (if no auth yet) |
+| `src/routes/index.ts` | Central registry (if routes are scattered) |
+
+If `src/routes/index.ts` does not exist but routes are mounted directly in `index.ts`, either:
+- Create the registry and refactor mount to `app.use("/api/v1", routes)`, **or**
+- Register the new domain route the same way existing routes are registered.
+
+### Step 2 — Switch to Mode 2 for each API
+
+Once infrastructure is in place (or confirmed present), use **Mode 2** for every API the user requests:
+
+> "@express-layered-api add an API that lists all orders, admin only"
+
+The agent creates/extends: `validator → service → controller → route → routes/index.ts`.
+
+### Prompt template for existing apps
+
+```
+@express-layered-api I have an existing Node app in ./backend.
+Read the project structure first, match existing conventions.
+Then add [describe the API — method, path, fields, auth, roles].
+Create all required files following the layered pattern.
+```
+
+### One-time setup prompt (if folders are missing)
+
+```
+@express-layered-api My Express app is in ./backend but has no
+controllers/services/validators folders yet. Add the missing
+infrastructure files (api-error, reponses, validate, auth stubs)
+without changing existing routes. Then add a test GET /api/v1/health endpoint.
+```
 
 ---
 
@@ -239,7 +309,7 @@ HTTP → index.ts (cors, json, trust proxy)
   - Unknown → `console.error("[domain.action]", error)` → 500
 - **No** global `app.use(errorHandler)`.
 
-## Response formats (match VMRS — intentionally mixed)
+## Response formats (intentionally mixed)
 
 | Source | Shape |
 |---|---|
@@ -327,6 +397,7 @@ defaultRoutes.forEach(({ path, route }) => router.use(path, route));
 PORT=4000
 DATABASE_URL=postgresql://user:password@localhost:5432/mydb
 FRONTEND_URL=http://localhost:3000
+AUTH_STUB_ENABLED=true
 ```
 
 ## Quick checklist (Mode 2)
@@ -352,18 +423,17 @@ Unless the user explicitly asks, do **not** add:
 - Global error handler middleware
 - `constants/` folder (inline constants in validators/services instead)
 
-## Full file templates
+## Additional resources
 
-For complete copy-paste templates of every scaffold file, read [reference.md](reference.md).
+- [reference.md](reference.md) — full file templates for scaffold and add-API
+- [examples.md](examples.md) — copy-paste prompt examples for all three modes
 
-## Publishing to skills.sh
+## Install from skills.sh
 
 Published at [skills.sh/JayShende/express-layered-api](https://skills.sh/JayShende/express-layered-api).
-
-Install:
 
 ```bash
 npx skills add JayShende/express-layered-api -g -a cursor -y
 ```
 
-To update: push changes to the repo; users run `npx skills update express-layered-api`.
+To update: `npx skills update express-layered-api -g -y`

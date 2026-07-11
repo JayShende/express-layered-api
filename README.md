@@ -19,7 +19,8 @@
 
 - [Overview](#overview)
 - [Architecture](#architecture)
-- [Two Modes](#two-modes)
+- [Three Modes](#three-modes)
+- [Sample Use Cases](#sample-use-cases)
 - [Project Structure](#project-structure)
 - [Layer Responsibilities](#layer-responsibilities)
 - [Install](#install)
@@ -119,14 +120,31 @@ flowchart TD
 
 ---
 
-## Two Modes
+## Three Modes
 
 The skill picks the right workflow based on what you ask.
 
 | Mode | You say | Agent does |
 |------|---------|------------|
+| **Existing project** | "I have an app ready", "adopt this pattern", "create API files in my project" | Scans your app, adds missing infra, then creates APIs in your structure |
 | **Scaffold** | "Set up backend", "scaffold API", "new project" | Creates a full Express 5 + Prisma + TypeScript project from templates |
 | **Add API** | "Add an API that...", "create endpoint for...", "add CRUD for..." | Adds a new endpoint across all layers (validator &rarr; service &rarr; controller &rarr; route) |
+
+### Mode 0 &mdash; Existing Node.js app
+
+Use this when you **already have a Node/Express app** and want API files created inside it.
+
+```
+@express-layered-api I have an existing Node app in ./backend.
+Read the project structure first, match existing conventions.
+Then add GET /api/v1/orders with pagination. Admin only.
+```
+
+The agent will:
+1. Read `index.ts`, existing routes, controllers, services
+2. Add missing infrastructure only if absent (`api-error`, `reponses`, `validate`, auth stubs)
+3. Create or extend the 4 domain files for your API
+4. Match **your** conventions (`/v1` vs `/api/v1`, existing auth, etc.)
 
 ### Mode 1 &mdash; Scaffold
 
@@ -270,32 +288,56 @@ npx skills add JayShende/express-layered-api -g -a claude-code -a cursor -y
 /express-layered-api
 ```
 
-### Or just describe what you need
+Or attach with `@express-layered-api` in chat.
 
-The agent auto-detects the skill from context.
+### Quick prompts
+
+**Existing app — add an API:**
+
+```
+@express-layered-api I have an existing Node app in ./backend.
+Read the project first, match conventions.
+Add full CRUD for products. Name and price required. Admin only.
+```
 
 **Scaffold a new backend:**
 
 ```
-Set up a new Express backend with Prisma in ./backend
-```
-
-**Add a CRUD resource:**
-
-```
-Add an API to create and list products. Name and price required. Admin only.
+@express-layered-api scaffold a new backend in ./backend
 ```
 
 **Add a single endpoint:**
 
 ```
-Add a GET /api/v1/users/:id endpoint with authentication
+@express-layered-api add GET /api/v1/users/:id with authentication
 ```
 
 **Extend an existing domain:**
 
 ```
-Add a PATCH endpoint to update product price by id
+@express-layered-api add PATCH /api/v1/products/:id/archive. Admin only.
+Read existing product files and extend them.
+```
+
+---
+
+## Sample Use Cases
+
+Full copy-paste examples for every scenario are in **[examples.md](examples.md)**.
+
+| Scenario | Example prompt |
+|----------|----------------|
+| New project | `@express-layered-api scaffold a new backend in ./backend` |
+| Existing app setup | `@express-layered-api My app in ./api has no controllers folder yet. Add infra + health endpoint.` |
+| Full CRUD | `@express-layered-api add full CRUD for categories. Admin write, user read.` |
+| Public endpoint | `@express-layered-api add GET /api/v1/health. Public.` |
+| Action endpoint | `@express-layered-api add POST /api/v1/orders/:id/cancel. Admin only.` |
+| Match existing codebase | `@express-layered-api @Backend add GET /api/v1/sessions. Match vip.route.ts style.` |
+
+**Prompt formula:**
+
+```
+@express-layered-api [app path] [action] [method/path] [fields] [auth/roles] [match existing style]
 ```
 
 ---
@@ -369,12 +411,14 @@ This skill repo contains only the agent instructions &mdash; not a runnable back
 express-layered-api/
 ├── SKILL.md        # Main agent workflow and conventions
 ├── reference.md    # Copy-paste templates for every scaffold file
+├── examples.md     # Sample prompts for all three modes
 ├── README.md       # This file
 └── LICENSE         # MIT
 ```
 
-- **[SKILL.md](SKILL.md)** &mdash; Full workflow: scaffold mode, add-API mode, naming, middleware chains, checklists
+- **[SKILL.md](SKILL.md)** &mdash; Full workflow: existing-project, scaffold, and add-API modes
 - **[reference.md](reference.md)** &mdash; Complete file templates (`package.json`, `schema.prisma`, controllers, services, validators, middleware, etc.)
+- **[examples.md](examples.md)** &mdash; Copy-paste prompt examples for new projects, existing apps, CRUD, auth patterns, and more
 
 ---
 
